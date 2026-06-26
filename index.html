@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>This Is Your Company in 2 Years</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andada+Pro:ital,wght@0,400;0,500;0,600;0,700;0,840;1,400;1,500;1,600&family=Cousine:ital,wght@0,400;0,700;1,400&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0C10; --ink:#ECEEF3; --ink2:#AEB4C0; --soft:#9AA1AE;
+  --mute:#7C8493; --mute-d:#565D6B; --line:#23262F; --plate:#F2EEE6;
+  --accent:#E0A93C;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);overflow:hidden}
+body{font-family:'Inter Tight',system-ui,sans-serif;color:var(--ink)}
+
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;
+  transform:translate(-50%,-50%);transform-origin:center center;background:var(--bg);overflow:hidden}
+
+/* ambient future-light glow (kept upper / off bottom-right) */
+#glow{position:absolute;left:34%;top:-26%;width:760px;height:760px;border-radius:50%;
+  background:radial-gradient(circle, var(--accent) 0%, transparent 62%);
+  opacity:.07;pointer-events:none;transition:background .6s, opacity .6s;filter:blur(6px)}
+
+/* ---------- left chapter nav ---------- */
+.nav{position:absolute;left:58px;top:50%;transform:translateY(-50%);width:188px;z-index:6}
+.nav .rail{position:absolute;left:6px;top:6px;bottom:6px;width:1.5px;background:var(--line)}
+.nav #navfill{position:absolute;left:6px;top:6px;width:1.5px;height:0;background:var(--accent);
+  transition:height .45s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px var(--accent)}
+.nav .it{position:relative;display:flex;align-items:center;gap:15px;height:42px;cursor:default}
+.nav .mk{position:relative;width:13px;height:13px;flex:none;margin-left:0}
+.nav .mk i{position:absolute;left:50%;top:50%;width:8px;height:8px;transform:translate(-50%,-50%) rotate(45deg);
+  border:1.5px solid var(--mute-d);background:transparent;transition:.4s}
+.nav .lab{font-size:12.5px;letter-spacing:.02em;color:var(--mute-d);transition:.4s;white-space:nowrap}
+.nav .idx{font-family:'Cousine',monospace;font-size:9.5px;color:var(--mute-d);transition:.4s;margin-left:auto}
+.nav .it.done .mk i{border-color:var(--mute);background:var(--mute)}
+.nav .it.done .lab{color:var(--mute)}
+.nav .it.on .mk i{border-color:var(--accent);background:var(--accent);width:11px;height:11px;
+  box-shadow:0 0 11px var(--accent)}
+.nav .it.on .lab{color:var(--ink);font-weight:600}
+.nav .it.on .idx{color:var(--accent)}
+
+/* ---------- counter ---------- */
+#count{position:absolute;right:46px;top:40px;font-family:'Cousine',monospace;font-size:12.5px;
+  letter-spacing:.16em;color:var(--soft);z-index:6}
+#count b{color:var(--accent);font-weight:400}
+
+/* ---------- slides ---------- */
+.slide{position:absolute;inset:0;padding:78px 92px 64px 300px;opacity:0;visibility:hidden;
+  transition:opacity .5s ease;pointer-events:none;display:flex;flex-direction:column;justify-content:flex-start}
+.slide.active{opacity:1;visibility:visible}
+.slide[data-ch="0"]{--accent:#E0A93C}
+.slide[data-ch="1"]{--accent:#5B9DF9}
+.slide[data-ch="2"]{--accent:#46BE8C}
+.slide[data-ch="3"]{--accent:#A98BF6}
+.slide[data-ch="4"]{--accent:#E2663F}
+.slide[data-ch="5"]{--accent:#46C4D6}
+.slide[data-ch="6"]{--accent:#D8CFBD}
+
+.inner{max-width:1060px;width:100%}
+.k{font-family:'Cousine',monospace;font-size:11.5px;letter-spacing:.34em;text-transform:uppercase;
+  color:var(--mute);margin-bottom:18px}
+.t{font-family:'Andada Pro',serif;font-weight:500;color:var(--ink);font-size:46px;line-height:1.1;
+  letter-spacing:-.005em}
+.t em{font-style:italic;font-weight:500;color:var(--accent)}
+.sub{font-size:16.5px;color:var(--ink2);margin-top:14px;max-width:640px;line-height:1.5}
+.sub b{color:var(--ink);font-weight:600}
+
+.dia{margin-top:30px}
+.dia svg{display:block;overflow:visible}
+.fill-ink{fill:var(--ink)} .fill-acc{fill:var(--accent)} .fill-mute{fill:var(--mute)}
+text{font-family:'Inter Tight',sans-serif}
+.tlab{fill:var(--ink);font-size:15px;font-weight:500}
+.tsub{fill:var(--soft);font-size:12.5px}
+.tmono{font-family:'Cousine',monospace;fill:var(--soft);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.tmono.acc{fill:var(--accent)}
+.tbig{font-family:'Cousine',monospace;fill:var(--accent);font-weight:700}
+
+/* svg primitives */
+.arr{stroke:var(--accent);stroke-width:2.2;fill:none;stroke-linecap:round}
+.arr.mute{stroke:var(--mute)}
+.arr.dash{stroke-dasharray:5 6}
+.arrhead{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.arrhead.mute{stroke:var(--mute)}
+.hair{stroke:var(--line);stroke-width:1.4}
+.box{fill:none;stroke:var(--mute);stroke-width:1.6}
+.box.acc{stroke:var(--accent)}
+.box.dash{stroke-dasharray:5 6}
+.glyph{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.glyph.f{fill:currentColor;stroke:none}
+
+/* logo plate (hybrid diagrams) */
+.dgram{position:relative;margin-top:6px}
+.dgram .lay{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;
+  align-items:center;gap:9px;text-align:center}
+.plate{width:62px;height:62px;border-radius:15px;background:var(--plate);display:flex;
+  align-items:center;justify-content:center;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.plate img{width:62px;height:62px;object-fit:cover;display:block}
+.nlab{font-size:13.5px;color:var(--ink);font-weight:500;white-space:nowrap}
+.nsub{font-family:'Cousine',monospace;font-size:10px;letter-spacing:.1em;color:var(--soft);
+  text-transform:uppercase;white-space:nowrap}
+
+/* recap reveal */
+.fade{opacity:.15;transition:opacity .45s ease}
+.fade.on{opacity:1}
+
+.c-sky{color:#5B9DF9} .c-jade{color:#46BE8C} .c-violet{color:#A98BF6} .c-persimmon{color:#E2663F}
+.fl-sky{fill:#5B9DF9} .fl-jade{fill:#46BE8C} .fl-violet{fill:#A98BF6} .fl-persimmon{fill:#E2663F}
+.st-sky{stroke:#5B9DF9} .st-jade{stroke:#46BE8C} .st-violet{stroke:#A98BF6} .st-persimmon{stroke:#E2663F}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow"></div>
+  <div id="count"><b id="cnum">01</b> / 14</div>
+
+  <nav class="nav">
+    <div class="rail"></div><div id="navfill"></div>
+    <div class="it" data-ch="0"><span class="mk"><i></i></span><span class="lab">Time Machine</span><span class="idx">01</span></div>
+    <div class="it" data-ch="1"><span class="mk"><i></i></span><span class="lab">Easy Access</span><span class="idx">02</span></div>
+    <div class="it" data-ch="2"><span class="mk"><i></i></span><span class="lab">Real Work</span><span class="idx">03</span></div>
+    <div class="it" data-ch="3"><span class="mk"><i></i></span><span class="lab">Permission</span><span class="idx">04</span></div>
+    <div class="it" data-ch="4"><span class="mk"><i></i></span><span class="lab">Sharing</span><span class="idx">05</span></div>
+    <div class="it" data-ch="5"><span class="mk"><i></i></span><span class="lab">Your Move</span><span class="idx">06</span></div>
+    <div class="it" data-ch="6"><span class="mk"><i></i></span><span class="lab">Recap</span><span class="idx">07</span></div>
+  </nav>
+
+  <!-- symbols -->
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <symbol id="fig" viewBox="0 0 40 44"><circle cx="20" cy="12" r="8.4" fill="currentColor"/><path d="M4 44 C4 27 36 27 36 44 Z" fill="currentColor"/></symbol>
+    <symbol id="doc" viewBox="0 0 34 42"><path class="glyph" d="M5 2 H22 L29 9 V40 H5 Z"/><path class="glyph" d="M22 2 V9 H29"/><path class="glyph" d="M10 18 H24 M10 25 H24 M10 32 H19"/></symbol>
+    <symbol id="eye" viewBox="0 0 50 32"><path class="glyph" d="M2 16 C12 2 38 2 48 16 C38 30 12 30 2 16 Z"/><circle cx="25" cy="16" r="6" fill="currentColor"/></symbol>
+    <symbol id="pen" viewBox="0 0 40 40"><path class="glyph" d="M27 4 L36 13 L15 34 L5 36 L7 26 Z"/><path class="glyph" d="M24 7 L33 16"/></symbol>
+    <symbol id="lock" viewBox="0 0 34 40"><rect class="glyph" x="5" y="17" width="24" height="20" rx="3"/><path class="glyph" d="M10 17 V12 a7 7 0 0 1 14 0 V17"/></symbol>
+    <symbol id="folder" viewBox="0 0 46 38"><path class="glyph" d="M3 9 H17 L21 14 H43 V34 H3 Z"/></symbol>
+    <symbol id="mon" viewBox="0 0 50 42"><rect class="glyph" x="3" y="3" width="44" height="29" rx="3"/><path class="glyph" d="M18 39 H32 M25 32 V39"/></symbol>
+    <symbol id="db" viewBox="0 0 40 44"><ellipse class="glyph" cx="20" cy="8" rx="16" ry="6"/><path class="glyph" d="M4 8 V36 a16 6 0 0 0 32 0 V8"/><path class="glyph" d="M4 22 a16 6 0 0 0 32 0"/></symbol>
+    <symbol id="mail" viewBox="0 0 46 32"><rect class="glyph" x="3" y="4" width="40" height="24" rx="3"/><path class="glyph" d="M4 7 L23 19 L42 7"/></symbol>
+    <symbol id="skill" viewBox="0 0 40 40"><rect class="glyph" x="5" y="5" width="30" height="30" rx="5"/><path class="glyph" d="M14 20 L18 24 L27 14"/></symbol>
+    <symbol id="laptop" viewBox="0 0 48 36"><rect class="glyph" x="9" y="5" width="30" height="20" rx="2"/><path class="glyph" d="M3 31 H45 L41 25 H7 Z"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path class="glyph" d="M4 13 L10 19 L20 5"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path class="glyph" d="M6 6 L18 18 M18 6 L6 18"/></symbol>
+  </defs></svg>
+
+  <!-- =================== CH1 · TIME MACHINE =================== -->
+
+  <!-- S1 -->
+  <section class="slide" data-ch="0">
+    <div class="inner">
+      <div class="k">Inside OpenAI</div>
+      <h1 class="t">Almost nobody works in a <em>chatbot</em>.</h1>
+      <div class="dia">
+        <svg width="930" height="356" viewBox="0 0 930 356">
+          <g id="grid"></g>
+          <g transform="translate(470,40)">
+            <text class="tbig" x="0" y="118" style="font-size:104px">99</text>
+            <text class="tmono" x="4" y="152">of every 100</text>
+            <line class="hair" x1="4" y1="178" x2="320" y2="178"/>
+            <g transform="translate(4,206)">
+              <image href="logos/codex.png" x="0" y="0" width="34" height="34"/>
+              <text class="tlab" x="48" y="23" style="font-size:18px">Codex worker</text>
+            </g>
+            <g transform="translate(4,256)">
+              <image href="logos/chatgpt.png" x="0" y="0" width="34" height="34"/>
+              <text class="tlab" x="48" y="23" style="font-size:18px" fill="var(--soft)">the lone chatbot</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- S3 -->
+  <section class="slide" data-ch="0">
+    <div class="inner">
+      <div class="k">The head start</div>
+      <h1 class="t">Two things you can't copy. <em>Not an excuse.</em></h1>
+      <div class="dia" style="margin-top:40px">
+        <svg width="760" height="236" viewBox="0 0 760 236">
+          <!-- card A: newest models — they're one version ahead -->
+          <g color="var(--mute)">
+            <rect class="box dash" x="2" y="2" width="350" height="204" rx="14"/>
+            <!-- you: 5.5 -->
+            <rect x="48" y="86" width="96" height="46" rx="9" fill="none" stroke="var(--mute)" stroke-width="1.6"/>
+            <text x="96" y="116" text-anchor="middle" font-family="Cousine" font-size="19" fill="var(--mute)">5.5</text>
+            <text x="96" y="156" text-anchor="middle" class="tmono">you</text>
+            <!-- arrow up to them -->
+            <line class="arr mute" x1="156" y1="98" x2="200" y2="72"/>
+            <!-- them: 5.7, a step ahead -->
+            <rect x="208" y="48" width="96" height="46" rx="9" fill="var(--bg)" stroke="var(--soft)" stroke-width="2"/>
+            <text x="256" y="78" text-anchor="middle" font-family="Cousine" font-size="19" fill="var(--ink)">5.7</text>
+            <text x="256" y="38" text-anchor="middle" class="tmono acc">OpenAI</text>
+            <text class="tlab" x="40" y="186" fill="var(--soft)" style="font-size:20px">Newest models</text>
+          </g>
+          <!-- card B: unlimited use -->
+          <g color="var(--mute)" transform="translate(408,0)">
+            <rect class="box dash" x="2" y="2" width="350" height="204" rx="14"/>
+            <g transform="translate(126,46)" fill="none" stroke="var(--soft)" stroke-width="6.5" stroke-linecap="round">
+              <path d="M14 34 C14 16 44 16 62 34 C80 52 110 52 110 34 C110 16 80 16 62 34 C44 52 14 52 14 34 Z"/>
+            </g>
+            <text class="tlab" x="40" y="186" fill="var(--soft)" style="font-size:20px">Unlimited use</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- S4 -->
+  <section class="slide" data-ch="0">
+    <div class="inner">
+      <div class="k">The real gap</div>
+      <h1 class="t">Four roadblocks. You can clear <em>all four</em>.</h1>
+      <div class="dia">
+        <svg width="940" height="300" viewBox="0 0 940 300">
+          <defs>
+            <radialGradient id="future" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="var(--accent)" stop-opacity=".55"/>
+              <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+            </radialGradient>
+            <pattern id="hazard" width="13" height="13" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+              <rect width="13" height="13" fill="none"/>
+              <rect width="6.5" height="13" fill="var(--accent)" opacity=".55"/>
+            </pattern>
+          </defs>
+          <!-- the road -->
+          <line class="hair" x1="60" y1="212" x2="884" y2="212" stroke-width="2"/>
+          <!-- you -->
+          <circle cx="78" cy="212" r="7" fill="var(--mute)"/>
+          <text class="tmono" x="78" y="240" text-anchor="middle">you</text>
+          <!-- future glow -->
+          <circle cx="888" cy="176" r="82" fill="url(#future)"/>
+          <text class="tmono acc" x="880" y="150" text-anchor="middle" style="font-size:12.5px">the future</text>
+          <text class="tlab" x="880" y="180" text-anchor="middle" fill="var(--accent)" style="font-size:16px;font-weight:600">your 2-yr mark</text>
+          <!-- 4 roadblocks -->
+          <g id="gates"></g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== CH2 · FREE ACCESS =================== -->
+
+  <!-- S5 -->
+  <section class="slide" data-ch="1">
+    <div class="inner">
+      <div class="k">Roadblock 01 · Easy access</div>
+      <h1 class="t">Can your people actually <em>use</em> it?</h1>
+      <div class="dia">
+        <svg width="940" height="306" viewBox="0 0 940 306">
+          <!-- most companies -->
+          <text class="tmono" x="44" y="24">Most companies</text>
+          <g id="ppl-most" transform="translate(40,44)"></g>
+          <g transform="translate(40,210)" color="var(--mute)">
+            <use href="#lock" width="22" height="26"/>
+            <text class="tlab" x="34" y="13" fill="var(--soft)" style="font-size:15px">a few seats</text>
+            <text class="tsub" x="34" y="33">capped &amp; locked down</text>
+          </g>
+          <!-- divider -->
+          <line class="hair" x1="470" y1="14" x2="470" y2="276"/>
+          <!-- openai -->
+          <text class="tmono acc" x="520" y="24">OpenAI</text>
+          <g id="ppl-oai" transform="translate(516,44)"></g>
+          <g transform="translate(516,210)">
+            <circle cx="11" cy="13" r="11" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+            <path class="glyph" d="M5 13 L10 18 L18 8" stroke="var(--accent)"/>
+            <text class="tlab" x="38" y="13" fill="var(--ink)" style="font-size:15px">everyone</text>
+            <text class="tsub" x="38" y="33">no limits, no permission</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- S6 -->
+  <section class="slide" data-ch="1">
+    <div class="inner">
+      <div class="k">The fix</div>
+      <h1 class="t">Fund it like an <em>investment</em>.</h1>
+      <div class="dia" style="margin-top:14px">
+        <svg width="930" height="320" viewBox="0 0 930 320">
+          <!-- investment flywheel -->
+          <g transform="translate(170,6)">
+            <circle cx="300" cy="168" r="116" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+            <!-- clockwise rotation arcs (clear gaps before each node) -->
+            <path class="arr" d="M324.1 54.5 A116 116 0 0 1 410.3 203.85"/>
+            <path class="arr" d="M386.2 245.6 A116 116 0 0 1 213.8 245.6"/>
+            <path class="arr" d="M189.7 203.85 A116 116 0 0 1 275.9 54.5"/>
+            <!-- stage nodes -->
+            <circle cx="300" cy="52" r="7" fill="var(--accent)"/>
+            <circle cx="400.5" cy="226" r="7" fill="var(--accent)"/>
+            <circle cx="199.5" cy="226" r="7" fill="var(--accent)"/>
+            <!-- stage labels -->
+            <text class="tlab" x="300" y="30" text-anchor="middle" style="font-size:18px">Strong access</text>
+            <text class="tlab" x="424" y="221" text-anchor="start" style="font-size:18px">Point at high-leverage jobs</text>
+            <text class="tsub" x="424" y="243" text-anchor="start" fill="var(--soft)">your highest-value work</text>
+            <text class="tlab" x="176" y="221" text-anchor="end" style="font-size:18px">Measure the impact</text>
+            <text class="tsub" x="176" y="243" text-anchor="end" fill="var(--soft)">saved or earned</text>
+            <!-- center -->
+            <text class="tmono acc" x="300" y="162" text-anchor="middle" style="font-size:12px">results fund</text>
+            <text class="tmono acc" x="300" y="182" text-anchor="middle" style="font-size:12px">the next round</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== CH3 · REAL WORK =================== -->
+
+  <!-- S7 -->
+  <section class="slide" data-ch="2">
+    <div class="inner">
+      <div class="k">Roadblock 02 · Real work</div>
+      <h1 class="t">A keyhole, or the whole <em>room</em>.</h1>
+      <div class="dia" style="margin-top:52px">
+        <svg width="960" height="330" viewBox="0 0 960 330">
+          <!-- ===== LEFT · you bring the files ===== -->
+          <text class="tmono" x="40" y="20">You bring the files</text>
+          <!-- waiting pile -->
+          <g color="var(--mute)">
+            <g transform="translate(40,150)"><use href="#doc" width="30" height="38"/></g>
+            <g transform="translate(26,140)"><use href="#doc" width="30" height="38"/></g>
+            <g transform="translate(12,130)"><use href="#doc" width="30" height="38"/></g>
+          </g>
+          <!-- one-at-a-time arrow into chat -->
+          <line class="arr mute" x1="92" y1="150" x2="206" y2="150"/>
+          <!-- browser chat window -->
+          <rect x="214" y="84" width="190" height="152" rx="12" fill="none" stroke="var(--mute)" stroke-width="1.6"/>
+          <line class="hair" x1="214" y1="114" x2="404" y2="114"/>
+          <circle cx="231" cy="99" r="3.4" fill="var(--mute)"/>
+          <circle cx="243" cy="99" r="3.4" fill="var(--mute)"/>
+          <circle cx="255" cy="99" r="3.4" fill="var(--mute)"/>
+          <!-- the chatbot is ChatGPT (tab favicon) -->
+          <image href="logos/chatgpt.png" x="368" y="87" width="24" height="24"/>
+          <g color="var(--mute)" transform="translate(236,132)"><use href="#doc" width="30" height="38"/></g>
+          <line class="hair" x1="282" y1="140" x2="384" y2="140"/>
+          <line class="hair" x1="282" y1="156" x2="372" y2="156"/>
+          <line class="hair" x1="282" y1="172" x2="358" y2="172"/>
+          <line class="hair" x1="236" y1="208" x2="384" y2="208"/>
+
+          <!-- divider -->
+          <line class="hair" x1="470" y1="14" x2="470" y2="300"/>
+
+          <!-- ===== RIGHT · the AI comes to the work ===== -->
+          <text class="tmono acc" x="502" y="20">The AI comes to the work</text>
+          <!-- live connections (touch the icon edges) -->
+          <g stroke="var(--accent)" stroke-width="1.6" opacity=".5">
+            <line x1="600" y1="170" x2="706" y2="94"/>
+            <line x1="600" y1="170" x2="777" y2="152"/>
+            <line x1="600" y1="170" x2="782" y2="210"/>
+            <line x1="600" y1="170" x2="711" y2="271"/>
+          </g>
+          <!-- AI core = Codex -->
+          <circle cx="600" cy="170" r="37" fill="#fff" stroke="var(--accent)" stroke-width="2"/>
+          <image href="logos/codex.png" x="573" y="143" width="54" height="54"/>
+          <!-- systems it reaches at once -->
+          <g color="var(--accent)">
+            <g transform="translate(706,60)"><use href="#folder" width="44" height="36"/></g>
+            <text class="tsub" x="728" y="112" text-anchor="middle" fill="var(--soft)">files</text>
+            <g transform="translate(777,131)"><use href="#mon" width="46" height="38"/></g>
+            <text class="tsub" x="800" y="186" text-anchor="middle" fill="var(--soft)">tools</text>
+            <g transform="translate(782,194)"><use href="#db" width="36" height="40"/></g>
+            <text class="tsub" x="800" y="252" text-anchor="middle" fill="var(--soft)">data</text>
+            <g transform="translate(706,271)"><use href="#mail" width="44" height="30"/></g>
+            <text class="tsub" x="728" y="318" text-anchor="middle" fill="var(--soft)">email</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- S8 -->
+  <section class="slide" data-ch="2">
+    <div class="inner">
+      <div class="k">The fix</div>
+      <h1 class="t">Bring the AI <em>to the work</em>.</h1>
+      <div class="dgram" style="width:900px;height:330px;margin-top:18px">
+        <svg class="lay" viewBox="0 0 900 330">
+          <line class="arr" x1="450" y1="165" x2="214" y2="86"/>
+          <line class="arr" x1="450" y1="165" x2="214" y2="244"/>
+          <line class="arr" x1="450" y1="165" x2="686" y2="86"/>
+          <line class="arr" x1="450" y1="165" x2="686" y2="244"/>
+        </svg>
+        <!-- center: both desktop agents, centered exactly on the crossing -->
+        <div class="node" style="left:450px;top:165px">
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="plate" style="width:74px;height:74px;border-radius:18px;background:#fff">
+              <img src="logos/codex.png" alt="Codex" style="width:60px;height:60px;object-fit:contain">
+            </div>
+            <div class="plate" style="width:74px;height:74px;border-radius:18px;background:#fff">
+              <img src="logos/cowork-sq.png" alt="Claude Cowork" style="width:54px;height:54px;object-fit:contain">
+            </div>
+          </div>
+        </div>
+        <!-- label below (kept off the logos so they stay centered on the lines) -->
+        <div class="node" style="left:450px;top:238px">
+          <div class="nlab">Desktop agent</div>
+        </div>
+        <!-- targets -->
+        <div class="node" style="left:180px;top:74px">
+          <svg width="46" height="38" color="var(--accent)"><use href="#folder" width="46" height="38"/></svg>
+          <div class="nsub">your files</div>
+        </div>
+        <div class="node" style="left:180px;top:256px">
+          <svg width="40" height="44" color="var(--accent)"><use href="#db" width="40" height="44"/></svg>
+          <div class="nsub">your data</div>
+        </div>
+        <div class="node" style="left:720px;top:74px">
+          <svg width="46" height="32" color="var(--accent)"><use href="#mail" width="46" height="32"/></svg>
+          <div class="nsub">email</div>
+        </div>
+        <div class="node" style="left:720px;top:256px">
+          <svg width="50" height="42" color="var(--accent)"><use href="#mon" width="50" height="42"/></svg>
+          <div class="nsub">your tools</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== CH4 · PERMISSION =================== -->
+
+  <!-- S9 -->
+  <section class="slide" data-ch="3">
+    <div class="inner">
+      <div class="k">Roadblock 03 · Permission</div>
+      <h1 class="t">It can look. It can't <em>act</em>.</h1>
+      <div class="dia" style="margin-top:24px">
+        <svg width="920" height="300" viewBox="0 0 920 300">
+          <!-- READ — granted everywhere -->
+          <g transform="translate(0,36)">
+            <g color="var(--soft)"><use href="#eye" width="52" height="33" x="0" y="12"/></g>
+            <text class="tlab" x="76" y="32" fill="var(--ink)" style="font-size:21px">Read</text>
+            <text class="tsub" x="76" y="56" fill="var(--soft)">it sees all of it</text>
+            <g font-family="Inter Tight">
+              <rect x="378" y="6" width="156" height="46" rx="9" fill="var(--soft)" opacity=".12"/>
+              <rect x="378" y="6" width="156" height="46" rx="9" fill="none" stroke="var(--soft)" stroke-width="1.3"/>
+              <text x="402" y="35" fill="var(--ink2)" font-size="16">your inbox</text>
+              <g color="var(--soft)" transform="translate(502,16)"><use href="#check" width="24" height="24"/></g>
+              <rect x="548" y="6" width="156" height="46" rx="9" fill="var(--soft)" opacity=".12"/>
+              <rect x="548" y="6" width="156" height="46" rx="9" fill="none" stroke="var(--soft)" stroke-width="1.3"/>
+              <text x="572" y="35" fill="var(--ink2)" font-size="16">your files</text>
+              <g color="var(--soft)" transform="translate(672,16)"><use href="#check" width="24" height="24"/></g>
+              <rect x="718" y="6" width="156" height="46" rx="9" fill="var(--soft)" opacity=".12"/>
+              <rect x="718" y="6" width="156" height="46" rx="9" fill="none" stroke="var(--soft)" stroke-width="1.3"/>
+              <text x="742" y="35" fill="var(--ink2)" font-size="16">your data</text>
+              <g color="var(--soft)" transform="translate(842,16)"><use href="#check" width="24" height="24"/></g>
+            </g>
+          </g>
+          <!-- WRITE — locked everywhere -->
+          <g transform="translate(0,172)">
+            <g color="var(--accent)"><use href="#pen" width="42" height="42" x="2" y="6"/></g>
+            <text class="tlab" x="76" y="32" fill="var(--ink)" style="font-size:21px">Write</text>
+            <text class="tsub" x="76" y="56" fill="var(--soft)">but it can't act</text>
+            <g font-family="Inter Tight">
+              <rect x="378" y="6" width="156" height="46" rx="9" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5 5"/>
+              <text x="412" y="35" fill="var(--accent)" font-size="16">send</text>
+              <g color="var(--accent)" transform="translate(498,14)"><use href="#lock" width="20" height="24"/></g>
+              <rect x="548" y="6" width="156" height="46" rx="9" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5 5"/>
+              <text x="582" y="35" fill="var(--accent)" font-size="16">update</text>
+              <g color="var(--accent)" transform="translate(668,14)"><use href="#lock" width="20" height="24"/></g>
+              <rect x="718" y="6" width="156" height="46" rx="9" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5 5"/>
+              <text x="752" y="35" fill="var(--accent)" font-size="16">fix</text>
+              <g color="var(--accent)" transform="translate(838,14)"><use href="#lock" width="20" height="24"/></g>
+            </g>
+            <text class="tmono acc" x="626" y="86" text-anchor="middle">where the value is</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- S10 -->
+  <section class="slide" data-ch="3">
+    <div class="inner">
+      <div class="k">The fix</div>
+      <h1 class="t">Match the access to the <em>risk</em>.</h1>
+      <div class="dia">
+        <svg width="930" height="296" viewBox="0 0 930 296">
+          <defs>
+            <linearGradient id="risk" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="var(--accent)" stop-opacity=".7"/>
+              <stop offset="100%" stop-color="var(--mute-d)" stop-opacity=".9"/>
+            </linearGradient>
+          </defs>
+          <text class="tmono acc" x="20" y="40">low risk</text>
+          <text class="tmono" x="908" y="40" text-anchor="end">high risk</text>
+          <rect x="20" y="56" width="888" height="6" rx="3" fill="url(#risk)"/>
+          <!-- stops -->
+          <g>
+            <circle cx="130" cy="59" r="9" fill="var(--accent)"/>
+            <line class="hair" x1="130" y1="68" x2="130" y2="106"/>
+            <g color="var(--accent)" transform="translate(112,114)"><use href="#pen" width="34" height="34"/></g>
+            <text class="tlab" x="130" y="186" text-anchor="middle" style="font-size:17px">It acts — you confirm</text>
+            <text class="tsub" x="130" y="210" text-anchor="middle" fill="var(--soft)">writes &amp; sends your email</text>
+          </g>
+          <g>
+            <circle cx="465" cy="59" r="9" fill="var(--accent)"/>
+            <line class="hair" x1="465" y1="68" x2="465" y2="106"/>
+            <g color="var(--accent)" transform="translate(444,120)"><use href="#mail" width="42" height="28"/></g>
+            <text class="tlab" x="465" y="186" text-anchor="middle" style="font-size:17px">It drafts — you send</text>
+            <text class="tsub" x="465" y="210" text-anchor="middle" fill="var(--soft)">drafts it · you hit send</text>
+          </g>
+          <g>
+            <circle cx="800" cy="59" r="9" fill="var(--soft)"/>
+            <line class="hair" x1="800" y1="68" x2="800" y2="106"/>
+            <g color="var(--soft)" transform="translate(780,118)"><use href="#eye" width="40" height="26"/></g>
+            <text class="tlab" x="800" y="186" text-anchor="middle" style="font-size:17px">Read only</text>
+            <text class="tsub" x="800" y="210" text-anchor="middle" fill="var(--soft)">only reads your inbox</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== CH5 · SHARING =================== -->
+
+  <!-- S11 -->
+  <section class="slide" data-ch="4">
+    <div class="inner">
+      <div class="k">Roadblock 04 · Sharing</div>
+      <h1 class="t">It dies on one <em>laptop</em>.</h1>
+      <div class="dia" style="margin-top:18px">
+        <svg width="940" height="320" viewBox="0 0 940 320">
+          <!-- the setup, walled off on one laptop -->
+          <rect x="70" y="58" width="300" height="200" rx="18" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="6 7"/>
+          <text class="tmono acc" x="220" y="44" text-anchor="middle" style="font-size:10.5px">lives only here</text>
+          <g color="var(--accent)" transform="translate(200,78)"><use href="#fig" width="40" height="44"/></g>
+          <g color="var(--accent)" transform="translate(196,160)"><use href="#laptop" width="48" height="36"/></g>
+          <g color="var(--accent)" transform="translate(211,166)"><use href="#skill" width="18" height="18"/></g>
+          <text class="tsub" x="220" y="240" text-anchor="middle" fill="var(--soft)">one brilliant setup</text>
+          <!-- severed path -->
+          <line x1="384" y1="158" x2="468" y2="158" stroke="var(--mute)" stroke-width="1.6" stroke-dasharray="5 6"/>
+          <g color="var(--mute)" transform="translate(486,144)"><use href="#cross" width="28" height="28"/></g>
+          <line x1="536" y1="158" x2="566" y2="158" stroke="var(--mute)" stroke-width="1.6" stroke-dasharray="5 6"/>
+          <text class="tmono" x="500" y="198" text-anchor="middle">never shared</text>
+          <!-- the team, cut off -->
+          <g color="var(--mute-d)">
+            <g transform="translate(616,84)"><use href="#fig" width="36" height="40"/></g>
+            <g transform="translate(706,84)"><use href="#fig" width="36" height="40"/></g>
+            <g transform="translate(796,84)"><use href="#fig" width="36" height="40"/></g>
+            <g transform="translate(660,176)"><use href="#fig" width="36" height="40"/></g>
+            <g transform="translate(750,176)"><use href="#fig" width="36" height="40"/></g>
+          </g>
+          <text class="tsub" x="724" y="252" text-anchor="middle" fill="var(--soft)">the rest never get it</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- S12 -->
+  <section class="slide" data-ch="4">
+    <div class="inner">
+      <div class="k">The fix</div>
+      <h1 class="t">One build. The whole <em>team</em>.</h1>
+      <div class="dgram" style="width:900px;height:320px;margin-top:14px">
+        <svg class="lay" viewBox="0 0 900 320">
+          <circle cx="350" cy="150" r="3.5" fill="var(--accent)"/>
+          <line class="arr" x1="350" y1="150" x2="586" y2="84"/>
+          <line class="arr" x1="350" y1="150" x2="638" y2="146"/>
+          <line class="arr" x1="350" y1="150" x2="638" y2="208"/>
+          <line class="arr" x1="350" y1="150" x2="586" y2="270"/>
+        </svg>
+        <!-- source: one build -->
+        <div class="node" style="left:196px;top:150px">
+          <div style="display:flex;gap:22px;align-items:flex-end">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:9px">
+              <div class="nsub">A skill</div>
+              <svg width="40" height="40" color="var(--accent)"><use href="#skill" width="40" height="40"/></svg>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:9px">
+              <div class="nsub">A shared folder</div>
+              <svg width="46" height="38" color="var(--accent)"><use href="#folder" width="46" height="38"/></svg>
+            </div>
+          </div>
+        </div>
+        <!-- team, all lit -->
+        <div class="node" style="left:610px;top:84px"><svg width="38" height="42" color="var(--accent)"><use href="#fig" width="38" height="42"/></svg></div>
+        <div class="node" style="left:662px;top:146px"><svg width="38" height="42" color="var(--accent)"><use href="#fig" width="38" height="42"/></svg></div>
+        <div class="node" style="left:662px;top:208px"><svg width="38" height="42" color="var(--accent)"><use href="#fig" width="38" height="42"/></svg></div>
+        <div class="node" style="left:610px;top:270px"><svg width="38" height="42" color="var(--accent)"><use href="#fig" width="38" height="42"/></svg></div>
+        <div class="node" style="left:806px;top:177px">
+          <div class="nlab" style="color:var(--accent)">the whole team</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== CH6 · YOUR MOVE =================== -->
+
+  <!-- S13 -->
+  <section class="slide" data-ch="5">
+    <div class="inner">
+      <div class="k">Where to start</div>
+      <h1 class="t">Find your <em>weakest</em> one.</h1>
+      <div class="dia" style="margin-top:38px">
+        <svg width="900" height="266" viewBox="0 0 900 266">
+          <defs>
+            <pattern id="hazard2" width="13" height="13" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+              <rect width="13" height="13" fill="none"/>
+              <rect width="6.5" height="13" fill="var(--soft)" opacity=".4"/>
+            </pattern>
+          </defs>
+          <line class="hair" x1="20" y1="172" x2="880" y2="172"/>
+          <g id="audit"></g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- S14 -->
+  <section class="slide" data-ch="5">
+    <div class="inner">
+      <div class="k">What changes</div>
+      <h1 class="t">From doing to <em>directing</em>.</h1>
+      <div class="dia" style="margin-top:22px">
+        <svg width="940" height="288" viewBox="0 0 940 288">
+          <!-- ===== CHATBOT — you, going back and forth ===== -->
+          <g color="var(--mute)" transform="translate(52,38)"><use href="#fig" width="36" height="40"/></g>
+          <image href="logos/chatgpt.png" x="232" y="40" width="38" height="38"/>
+          <line class="hair" x1="70" y1="84" x2="70" y2="256" stroke-dasharray="4 6"/>
+          <line class="hair" x1="251" y1="84" x2="251" y2="256" stroke-dasharray="4 6"/>
+          <line class="arr mute" x1="72" y1="106" x2="249" y2="106"/>
+          <line class="arr mute" x1="249" y1="134" x2="72" y2="134"/>
+          <line class="arr mute" x1="72" y1="162" x2="249" y2="162"/>
+          <line class="arr mute" x1="249" y1="190" x2="72" y2="190"/>
+          <line class="arr mute" x1="72" y1="218" x2="249" y2="218"/>
+          <line class="arr mute" x1="249" y1="246" x2="72" y2="246"/>
+          <text class="tsub" x="160" y="278" text-anchor="middle" fill="var(--soft)">back and forth — every step</text>
+
+          <!-- divider -->
+          <line class="hair" x1="472" y1="40" x2="472" y2="262"/>
+
+          <!-- ===== CODEX — hand off the whole job ===== -->
+          <g color="var(--accent)" transform="translate(697,40)"><use href="#fig" width="36" height="40"/></g>
+          <line class="arr" x1="715" y1="84" x2="715" y2="107"/>
+          <rect x="598" y="113" width="234" height="92" rx="16" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+          <rect x="617" y="139" width="40" height="40" rx="10" fill="#fff" stroke="var(--line)" stroke-width="1"/>
+          <image href="logos/codex.png" x="621" y="143" width="32" height="32"/>
+          <circle cx="692" cy="159" r="5" fill="var(--accent)"/>
+          <circle cx="724" cy="159" r="5" fill="var(--accent)"/>
+          <circle cx="756" cy="159" r="5" fill="var(--accent)"/>
+          <g stroke="var(--accent)" stroke-width="1.4" opacity=".55">
+            <line x1="697" y1="159" x2="719" y2="159"/>
+            <line x1="729" y1="159" x2="751" y2="159"/>
+            <line x1="761" y1="159" x2="783" y2="159"/>
+          </g>
+          <circle cx="796" cy="159" r="9" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+          <path class="glyph" d="M790 159 L795 164 L803 153" stroke="var(--accent)"/>
+          <line class="arr" x1="715" y1="204" x2="715" y2="226"/>
+          <circle cx="715" cy="242" r="15" fill="none" stroke="var(--accent)" stroke-width="2"/>
+          <g color="var(--accent)"><use href="#check" x="703" y="230" width="24" height="24"/></g>
+          <text class="tsub" x="715" y="278" text-anchor="middle" fill="var(--ink)">you check — done</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== CH7 · RECAP =================== -->
+
+  <!-- S15 -->
+  <section class="slide" data-ch="6">
+    <div class="inner">
+      <div class="k">Recap</div>
+      <h1 class="t">The AI was never the <em>bottleneck</em>.</h1>
+      <div class="dia" style="margin-top:30px">
+        <svg width="900" height="300" viewBox="0 0 900 300">
+          <!-- four cleared roadblocks -->
+          <g class="fade" data-s="1">
+            <g class="c-sky">
+              <circle cx="72" cy="80" r="23" fill="none" stroke="currentColor" stroke-width="2.2"/>
+              <use href="#check" x="58" y="66" width="28" height="28"/>
+            </g>
+            <text class="tlab" x="118" y="74" fill="var(--ink)" style="font-size:23px">Easy access</text>
+            <text class="tsub" x="118" y="100" style="font-size:14px">people can actually use it</text>
+          </g>
+          <g class="fade" data-s="2">
+            <g class="c-jade">
+              <circle cx="492" cy="80" r="23" fill="none" stroke="currentColor" stroke-width="2.2"/>
+              <use href="#check" x="478" y="66" width="28" height="28"/>
+            </g>
+            <text class="tlab" x="538" y="74" fill="var(--ink)" style="font-size:23px">Real work</text>
+            <text class="tsub" x="538" y="100" style="font-size:14px">it sits right next to the work</text>
+          </g>
+          <g class="fade" data-s="3">
+            <g class="c-violet">
+              <circle cx="72" cy="200" r="23" fill="none" stroke="currentColor" stroke-width="2.2"/>
+              <use href="#check" x="58" y="186" width="28" height="28"/>
+            </g>
+            <text class="tlab" x="118" y="194" fill="var(--ink)" style="font-size:23px">Permission</text>
+            <text class="tsub" x="118" y="220" style="font-size:14px">allowed to act, not just talk</text>
+          </g>
+          <g class="fade" data-s="4">
+            <g class="c-persimmon">
+              <circle cx="492" cy="200" r="23" fill="none" stroke="currentColor" stroke-width="2.2"/>
+              <use href="#check" x="478" y="186" width="28" height="28"/>
+            </g>
+            <text class="tlab" x="538" y="194" fill="var(--ink)" style="font-size:23px">Sharing</text>
+            <text class="tsub" x="538" y="220" style="font-size:14px">a good setup spreads to everyone</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const stage=document.getElementById('stage');
+const slides=[...document.querySelectorAll('.slide')];
+const navItems=[...document.querySelectorAll('.nav .it')];
+const nav=document.querySelector('.nav');
+const navfill=document.getElementById('navfill');
+const ACC=['#E0A93C','#5B9DF9','#46BE8C','#A98BF6','#E2663F','#46C4D6','#D8CFBD'];
+const cnum=document.getElementById('cnum');
+document.getElementById('count').innerHTML='<b id="cnum">01</b> / '+slides.length;
+const cnum2=document.getElementById('cnum');
+let cur=0, step=0;
+
+/* ---------- build repetitive geometry ---------- */
+function el(t,a){const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);return e;}
+
+// S1 grid 10x10 — 99 Codex workers + 1 lone ChatGPT
+(function(){
+  const g=document.getElementById('grid'); if(!g)return;
+  const cell=30,gap=8,lone=44; // index of the lone chatbot
+  for(let i=0;i<100;i++){
+    const r=Math.floor(i/10), c=i%10;
+    const x=c*(cell+gap), y=r*(cell+gap)+8;
+    if(i===lone){
+      // subtle ring so the odd-one-out reads clearly
+      g.appendChild(el('rect',{x:x-3,y:y-3,width:cell+6,height:cell+6,rx:8,fill:'none',stroke:'var(--soft)','stroke-width':1.4,opacity:.7}));
+      g.appendChild(el('image',{href:'logos/chatgpt.png',x,y,width:cell,height:cell,opacity:1}));
+    } else {
+      g.appendChild(el('image',{href:'logos/codex.png',x,y,width:cell,height:cell,opacity:.88}));
+    }
+  }
+})();
+
+// S4 four roadblocks (hazard barricades across the road)
+(function(){
+  const g=document.getElementById('gates'); if(!g)return;
+  const labels=['Easy access','Real work','Permission','Sharing'];
+  const xs=[214,392,570,748];
+  xs.forEach((x,i)=>{
+    const grp=el('g',{});
+    // legs standing on the road
+    grp.appendChild(el('line',{x1:x-30,y1:212,x2:x-30,y2:184,stroke:'var(--mute)','stroke-width':2,'stroke-linecap':'round'}));
+    grp.appendChild(el('line',{x1:x+30,y1:212,x2:x+30,y2:184,stroke:'var(--mute)','stroke-width':2,'stroke-linecap':'round'}));
+    // striped barrier plank
+    grp.appendChild(el('rect',{x:x-50,y:160,width:100,height:26,rx:5,fill:'url(#hazard)',stroke:'var(--soft)','stroke-width':1.6}));
+    // number above
+    const n=el('text',{x:x,y:142,'text-anchor':'middle','font-family':'Cousine','font-size':12.5,fill:'var(--accent)'}); n.textContent='0'+(i+1); grp.appendChild(n);
+    // label below the road
+    const t=el('text',{x:x,y:242,'text-anchor':'middle',class:'tlab','font-size':15}); t.textContent=labels[i]; grp.appendChild(t);
+    g.appendChild(grp);
+  });
+})();
+
+// people clusters S5
+function people(id,lit,total){
+  const g=document.getElementById(id); if(!g)return;
+  for(let i=0;i<total;i++){
+    const r=Math.floor(i/5), c=i%5;
+    const x=c*68, y=r*78;
+    const u=el('use',{href:'#fig',x:x,y:y,width:34,height:38});
+    u.setAttribute('color', i<lit?'var(--accent)':'var(--mute-d)');
+    g.appendChild(u);
+  }
+}
+people('ppl-most',2,10);
+people('ppl-oai',10,10);
+
+// S7 is fully inlined (no builder needed)
+
+// S11 is fully inlined (no builder needed)
+
+// S13 four equal roadblocks — the viewer selects one
+(function(){
+  const g=document.getElementById('audit'); if(!g)return;
+  const labels=['Easy access','Real work','Permission','Sharing'];
+  const xs=[150,383,617,850];
+  xs.forEach((x,i)=>{
+    // legs on the road
+    g.appendChild(el('line',{x1:x-30,y1:172,x2:x-30,y2:144,stroke:'var(--mute)','stroke-width':2,'stroke-linecap':'round'}));
+    g.appendChild(el('line',{x1:x+30,y1:172,x2:x+30,y2:144,stroke:'var(--mute)','stroke-width':2,'stroke-linecap':'round'}));
+    // hazard plank (neutral — none highlighted)
+    g.appendChild(el('rect',{x:x-50,y:120,width:100,height:26,rx:5,fill:'url(#hazard2)',stroke:'var(--soft)','stroke-width':1.6}));
+    // number
+    const n=el('text',{x:x,y:106,'text-anchor':'middle','font-family':'Cousine','font-size':12,fill:'var(--mute)'}); n.textContent='0'+(i+1); g.appendChild(n);
+    // label below the road
+    const t=el('text',{x:x,y:198,'text-anchor':'middle',class:'tlab','font-size':15,fill:'var(--ink)'}); t.textContent=labels[i]; g.appendChild(t);
+    // empty selection ring
+    g.appendChild(el('circle',{cx:x,cy:222,r:9,fill:'none',stroke:'var(--soft)','stroke-width':1.8}));
+  });
+})();
+
+/* ---------- arrowheads ---------- */
+function drawArrows(){
+  document.querySelectorAll('line.arr, path.arr').forEach(ln=>{
+    let x1,y1,x2,y2;
+    if(ln.tagName.toLowerCase()==='line'){
+      x1=+ln.getAttribute('x1');y1=+ln.getAttribute('y1');x2=+ln.getAttribute('x2');y2=+ln.getAttribute('y2');
+    } else {
+      const L=ln.getTotalLength(); const p2=ln.getPointAtLength(L); const p1=ln.getPointAtLength(Math.max(0,L-12));
+      x1=p1.x;y1=p1.y;x2=p2.x;y2=p2.y;
+    }
+    let dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1; dx/=L;dy/=L;
+    const hl=11,hw=6, bx=x2-dx*hl,by=y2-dy*hl, nx=-dy,ny=dx;
+    const ax=(bx+nx*hw).toFixed(1),ay=(by+ny*hw).toFixed(1),px=(bx-nx*hw).toFixed(1),py=(by-ny*hw).toFixed(1);
+    const p=el('path',{d:`M${ax} ${ay} L${x2} ${y2} L${px} ${py}`,class:'arrhead'+(ln.classList.contains('mute')?' mute':'')});
+    ln.parentNode.appendChild(p);
+  });
+}
+
+/* ---------- engine ---------- */
+function maxStep(s){const f=[...s.querySelectorAll('.fade')];return f.length?Math.max(...f.map(x=>+x.dataset.s)):0;}
+function render(){slides[cur].querySelectorAll('.fade').forEach(x=>x.classList.toggle('on',(+x.dataset.s)<=step));}
+function show(i,st){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  step=st!=null?st:0;
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  const ch=+slides[cur].dataset.ch;
+  stage.style.setProperty('--accent',ACC[ch]);
+  nav.style.setProperty('--accent',ACC[ch]);
+  navItems.forEach((n,k)=>{n.classList.toggle('done',k<ch);n.classList.toggle('on',k===ch);n.classList.toggle('todo',k>ch);});
+  const act=navItems[ch];
+  if(act&&navfill){navfill.style.height=(act.offsetTop+act.offsetHeight/2-6)+'px';}
+  if(cnum2)cnum2.textContent=String(cur+1).padStart(2,'0');
+  render();
+}
+function next(){if(step<maxStep(slides[cur])){step++;render();}else if(cur<slides.length-1){show(cur+1,0);}}
+function prev(){if(step>0){step--;render();}else if(cur>0){show(cur-1,maxStep(slides[cur-1]));}}
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();next();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev();}
+  else if(e.key==='Home'){show(0,0);} else if(e.key==='End'){show(slides.length-1,0);}
+});
+navItems.forEach((n,k)=>n.addEventListener('click',()=>{
+  // jump to first slide of that chapter
+  const target=slides.findIndex(s=>+s.dataset.ch===k);
+  if(target>=0)show(target,0);
+}));
+
+/* ---------- viewport-fill canvas ---------- */
+function resize(){
+  const vw=innerWidth,vh=innerHeight;
+  const W=Math.max(1200,Math.min(1640,Math.round(720*vw/vh)));
+  const s=Math.min(vw/W,vh/720);
+  stage.style.width=W+'px';stage.style.height='720px';
+  stage.style.transform=`translate(-50%,-50%) scale(${s})`;
+}
+addEventListener('resize',resize);
+
+/* ---------- hash jump (verification) ---------- */
+function applyHash(){
+  const m=location.hash.match(/^#s(\d+)(?:\.(\d+))?$/);
+  if(m){show((+m[1])-1,m[2]!=null?+m[2]:0);return true;}
+  return false;
+}
+addEventListener('hashchange',applyHash);
+
+drawArrows();
+resize();
+if(!applyHash())show(0,0);
+window.__deck={show,next,prev,get cur(){return cur},get step(){return step},count:slides.length};
+</script>
+</body>
+</html>
